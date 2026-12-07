@@ -28,12 +28,20 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
         with:
-          python-version: "3.x"
+          pixi-version: v0.81.0
+          cache: true
+          cache-key: docs-${{ github.ref_name }}
+          cache-write:
+            ${{ github.event_name == 'push' && github.ref_name == 'main' }}
+          environments: docs
 
-      - name: Check documentation
-        run: pipx run hatch run docs:build-check
+      - name: Check for broken links
+        run: pixi run -e docs docs-linkcheck --no-progress
+
+      - name: Build documentation
+        run: pixi run -e docs docs-build
 
   publish:
     name: Publish
@@ -46,9 +54,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: true # mike pushes to the gh-pages branch
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
         with:
-          python-version: "3.x"
+          pixi-version: v0.81.0
+          cache: false
+          environments: docs
 
       - name: Configure Git for GitHub Actions bot
         run: |
@@ -59,7 +69,7 @@ jobs:
         if:
           github.event_name == 'push' && github.ref == 'refs/heads/main' &&
           github.repository == 'kratsg/itksn'
-        run: pipx run hatch run docs:deploy dev
+        run: pixi run -e docs docs-deploy dev
 
       - name: Get MAJOR.MINOR version
         if: github.event_name == 'release' && github.event.action == 'published'
@@ -73,6 +83,6 @@ jobs:
       - name:
           Deploy documentation (${{ steps.label.outputs.version }}) with mike 🚀
         if: github.event_name == 'release' && github.event.action == 'published'
-        run: pipx run hatch run docs:deploy "$LABEL_VERSION" latest
+        run: pixi run -e docs docs-deploy "$LABEL_VERSION" latest
         env:
           LABEL_VERSION: ${{ steps.label.outputs.version }}

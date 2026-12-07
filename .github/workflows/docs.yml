@@ -37,6 +37,12 @@ jobs:
             ${{ github.event_name == 'push' && github.ref_name == 'main' }}
           environments: docs
 
+      # itksn is installed editable, and src/itksn/_version.py is only
+      # written when pixi builds it; a restored cache skips that build.
+      - name: Generate itksn version file
+        shell: bash
+        run: pixi reinstall -e docs itksn
+
       - name: Check for broken links
         run: pixi run -e docs docs-linkcheck --no-progress
 

@@ -37,6 +37,11 @@ jobs:
           cache-write:
             ${{ github.event_name == 'push' && github.ref_name == 'main' }}
           environments: dev
+      # itksn is installed editable, and src/itksn/_version.py is only
+      # written when pixi builds it; a restored cache skips that build.
+      - name: Generate itksn version file
+        shell: bash
+        run: pixi reinstall -e dev itksn
       - name: Run pre-commit
         run: pixi run -e dev pre-commit --stage manual
       - name: Run PyLint
@@ -77,6 +82,14 @@ jobs:
           cache-write:
             ${{ github.event_name == 'push' && github.ref_name == 'main' }}
           environments: ${{ matrix.pixi-environment }}
+
+      # itksn is installed editable, and src/itksn/_version.py is only
+      # written when pixi builds it; a restored cache skips that build.
+      - name: Generate itksn version file
+        shell: bash
+        run: pixi reinstall -e "$PIXI_ENVIRONMENT" itksn
+        env:
+          PIXI_ENVIRONMENT: ${{ matrix.pixi-environment }}
 
       - name: Test package
         # bash on every OS: the windows default (pwsh) does not expand $VAR

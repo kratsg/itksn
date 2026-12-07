@@ -197,24 +197,24 @@ You are of course also most welcome and encouraged to open PRs.
 
 ### Developing
 
-To develop, use a virtual environment.
-
-Once the environment is activated, clone the repo from GitHub
+To develop, install [pixi](https://pixi.sh) and clone the repo from GitHub
 
 ```
 git clone git@github.com:kratsg/itksn.git
 ```
 
-and you can use hatch for running tests/development, e.g.
+and you can use pixi for running tests/development, e.g.
 
 ```
-hatch run +py=3.7 dev:test
+pixi run test
+pixi run -e py310 test
+pixi run -e docs docs-serve
 ```
 
 (Optional) Then setup the Git pre-commit hooks by running
 
 ```
-pre-commit install
+pixi run pre-commit-install
 ```
 
 ## Acknowledgements

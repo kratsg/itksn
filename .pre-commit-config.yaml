@@ -3,6 +3,8 @@ ci:
   autofix_commit_msg: "style: pre-commit fixes"
   autoupdate_schedule: monthly
 
+exclude: ^pixi\.lock$
+
 repos:
   - repo: https://github.com/adamchainz/blacken-docs
     rev: "dda8db18cfc68df532abf33b185ecd12d5b7b326" # frozen: 1.20.0

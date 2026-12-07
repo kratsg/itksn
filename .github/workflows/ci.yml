@@ -79,6 +79,8 @@ jobs:
           environments: ${{ matrix.pixi-environment }}
 
       - name: Test package
+        # bash on every OS: the windows default (pwsh) does not expand $VAR
+        shell: bash
         run: pixi run -e "$PIXI_ENVIRONMENT" test
         env:
           PIXI_ENVIRONMENT: ${{ matrix.pixi-environment }}

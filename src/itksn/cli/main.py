@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import typer
+from construct import ConstructError, StreamError, TerminatedError
 
 from itksn import __version__
 from itksn.core import SerialNumberStruct
@@ -25,7 +26,20 @@ def parse(serialnumber: str) -> None:
     """
     Parse the provided serial number.
     """
-    typer.echo(SerialNumberStruct.parse(serialnumber.encode("utf-8")))
+    try:
+        parsed = SerialNumberStruct.parse(serialnumber.encode("utf-8"))
+    except ConstructError as exc:
+        if isinstance(exc, TerminatedError):
+            reason = "unexpected trailing data"
+        elif isinstance(exc, StreamError):
+            reason = "incomplete serial number"
+        else:
+            # Keep the field path for e.g. an unknown component code.
+            reason = str(exc)
+        message = f"{serialnumber!r}: {reason}"
+        raise typer.BadParameter(message, param_hint="SERIALNUMBER") from exc
+
+    typer.echo(parsed)
 
 
 # for generating documentation using mkdocs-click

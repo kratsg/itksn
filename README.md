@@ -51,8 +51,10 @@ Helper utility for parsing ITk Serial Numbers
 
 ## Using
 
-From the command line, you can parse serial numbers. If there is an error in
-parsing, it will loudly complain (sometimes).
+Use `itksn parse` to inspect a serial number. If parsing fails, the command
+writes the invalid value and the reason to standard error and exits with
+status 2. For example, `itksn parse 20UPIM1313602014` reports unexpected
+trailing data.
 
 ```
 $ itksn parse 20UPGMC2291234
